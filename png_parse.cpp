@@ -1,0 +1,88 @@
+#include <stdexcept>
+#include <utility>
+#include "memory_segment.h"
+#include "png_parse.h"
+#include "util.h"
+
+/**
+ * Creates a valid PNG Parse. Has a number of throws if the file is in an
+ * invalid state.
+ * 
+ * Throws std::length_error if the bytestream is not a valid length (a valid
+ * PNG file is a minimum of 57 bytes.)
+ */
+PNGParse PNGParse::create(ByteView bytes) {
+    // Throw std::length_error if bytestream is invalid length.
+    if (bytes.size() < MINIMUM_BYTES) {
+        throw std::length_error(
+            "Provided bytestream is less than minimum PNG byte length."
+        );
+    }
+
+    // Throw std::domain_error if we do not have a valid PNG header.
+    ByteView png_header {bytes.subspan(0, PNG_HEADER.size())};
+    for (std::size_t i = 0; i < PNG_HEADER.size(); i++) {
+        if (png_header[i] != PNG_HEADER[i]) {
+            throw std::domain_error(
+                "Provided bytestream does not have a valid PNG header."
+            );
+        }
+    }
+
+    PNGParse parse {};
+    parse.read_bytes(bytes);
+    return std::move(parse);
+}
+
+const std::vector<MemorySegment>& PNGParse::get_memory_segments() const {
+    return m_memory_segments;
+}
+
+int PNGParse::size() const {
+    return m_raw_bytes.size();
+}
+
+void PNGParse::read_bytes(ByteView bytes) {
+    // Match sizes to avoid reallocations while appending
+    m_raw_bytes.resize(bytes.size());
+
+    // Copy in all bytes
+    for (std::size_t i = 0; i < m_raw_bytes.size(); i++) {
+        m_raw_bytes[i] = bytes[i];
+    }
+
+    // All memory segments of interest follow the PNG header.
+    std::size_t pos {DATA_START_INDEX};
+    while (pos < m_raw_bytes.size()) {
+        MemorySegment ms {};
+        ms.read_data_stream(m_raw_bytes, pos);
+        pos += ms.size();
+        m_memory_segments.push_back(ms);
+    }
+
+    for (MemorySegment ms: m_memory_segments) {
+        if (!ms.is_ready()) {
+            m_is_valid = false;
+            return;
+        }
+    }
+
+    m_is_valid = true;
+}
+
+bool PNGParse::has_png_header(ByteView bytes) {
+    for (std::size_t i = 0; i < PNGParse::PNG_HEADER.size(); i++) {
+        if (bytes[i] != PNG_HEADER[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool PNGParse::is_valid_png_file() const {
+    return m_is_valid;
+}
+
+PNGParse::operator bool() const {
+    return is_valid_png_file();
+}

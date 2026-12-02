@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 4.4.3)
+set(CMAKE_CXX_COMPILER g++)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+project(png_parser
+    VERSION 0.1
+    LANGUAGES CXX)
+
+ADD_LIBRARY(png_parser_core
+    png_io.cpp
+    png_parse.cpp
+    memory_segment.cpp
+)
+
+# GoogleTest dependencies
+include(FetchContent)
+FetchContent_Declare(
+    googletest
+    URL https://github.com/google/googletest/archive/063de7e9578f82b369302001269680b4b1553359.zip
+)
+
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+# GoogleTest Section
+enable_testing()
+
+ADD_EXECUTABLE(test_tool
+    tests/test_png_parse.cc
+    tests/test_integration_pngparser_memorysegment.cc)
+
+TARGET_LINK_LIBRARIES(test_tool
+    PRIVATE
+    png_parser_core
+    GTest::gtest_main
+    GTest::gmock)
+
+TARGET_COMPILE_OPTIONS(test_tool
+    PRIVATE
+    -Wall
+    -Wextra
+    -Wsign-conversion
+    -Werror
+    -Wreturn-type)
+
+TARGET_INCLUDE_DIRECTORIES(test_tool
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR})
+
+include(GoogleTest)
+gtest_discover_tests(test_tool)
