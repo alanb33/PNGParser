@@ -91,6 +91,13 @@ void MemorySegment::read_data_stream(
 
     // The first 4 bytes represent the data length.
     std::uint32_t data_segment_length {read_be_bytes(bytes, offset, 4)};
+    
+    // Check -- does data length exceed the bytestream?
+    if (offset + data_segment_length > bytes.size()) {
+        throw std::length_error(
+            "Data segment indicated a length longer than bytestream.");
+    }
+
     for (std::size_t i = DATA_LENGTH_INDEX; 
         i < SEGMENT_LENGTH; 
         i++)
