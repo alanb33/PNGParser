@@ -6,11 +6,40 @@
 
 class PNGParser_MemorySegment_IntegrationSuite: public ::testing::Test {
 protected:
-    PNGParse parse {PNGParse::create(TestHelpers::real_png_bytes)};
+    void SetUp() override {
+        parse = PNGParse::create(TestHelpers::real_png_bytes);
+        SCOPED_TRACE("Asserting that parse creation was successful");
+        ASSERT_TRUE(parse);
+    }
+
+    void TearDown() override {
+        delete parse;
+        parse = nullptr;
+    }
+
+    PNGParse* parse {nullptr};
 };
 
-TEST_F(PNGParser_MemorySegment_IntegrationSuite, ConfirmExpectedOrder) {
-    const std::vector<MemorySegment>& segments {parse.get_memory_segments()};
+TEST(PNGParseInvocation, InvokeLengthError) {
+    PNGParse* parse {nullptr};
+    ByteArray bad_bytes {TestHelpers::real_png_bytes};
+    
+    // Set an invalid data length for the IHDR section
+    bad_bytes[8] = 255;
+    bad_bytes[9] = 255;
+    bad_bytes[10] = 255;
+    bad_bytes[11] = 255;
+
+    // A bad parse returns nullptr
+    parse = PNGParse::create(bad_bytes);
+    EXPECT_FALSE(parse);
+
+    delete parse;
+    parse = nullptr;
+}
+
+TEST_F(PNGParser_MemorySegment_IntegrationSuite, ConfirmExpectedOrder) {    
+    const std::vector<MemorySegment>& segments {parse->get_memory_segments()};
 
     // First segment must be IHDR
     ASSERT_EQ(segments.begin()->get_ascii_identifier(), "IHDR");

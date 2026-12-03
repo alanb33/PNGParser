@@ -11,7 +11,7 @@
  * Throws std::length_error if the bytestream is not a valid length (a valid
  * PNG file is a minimum of 57 bytes.)
  */
-std::optional<PNGParse> PNGParse::create(ByteView bytes) {
+PNGParse* PNGParse::create(ByteView bytes) {
     // Throw std::length_error if bytestream is invalid length.
     if (bytes.size() < MINIMUM_BYTES) {
         throw std::length_error(
@@ -29,13 +29,14 @@ std::optional<PNGParse> PNGParse::create(ByteView bytes) {
         }
     }
 
+    PNGParse* parse {new PNGParse {}};
     try {
-        std::optional<PNGParse> parse {};
-        parse.value().read_bytes(bytes);
-        return std::move(parse);
+        parse->read_bytes(bytes);
     } catch (std::length_error) {
-        return std::nullopt;
+        delete parse;
+        parse = nullptr;
     }
+    return parse;
 }
 
 const std::vector<MemorySegment>& PNGParse::get_memory_segments() const {
