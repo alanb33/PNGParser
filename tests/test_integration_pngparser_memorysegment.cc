@@ -25,10 +25,10 @@ TEST(PNGParseInvocation, InvokeLengthError) {
     ByteArray bad_bytes {TestHelpers::real_png_bytes};
     
     // Set an invalid data length for the IHDR section
-    bad_bytes[8] = 255;
-    bad_bytes[9] = 255;
-    bad_bytes[10] = 255;
-    bad_bytes[11] = 255;
+    bad_bytes[8] = 0xFF;
+    bad_bytes[9] = 0xFF;
+    bad_bytes[10] = 0xFF;
+    bad_bytes[11] = 0xFF;
 
     // A bad parse returns nullptr
     parse = PNGParse::create(bad_bytes);

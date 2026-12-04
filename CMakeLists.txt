@@ -28,6 +28,7 @@ enable_testing()
 
 ADD_EXECUTABLE(test_tool
     tests/test_png_parse.cc
+    tests/test_memory_segment.cc
     tests/test_integration_pngparser_memorysegment.cc)
 
 TARGET_LINK_LIBRARIES(test_tool

@@ -1,14 +1,17 @@
+#include <array>
 #include <iostream>
+#include <stdexcept>
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include "memory_segment.h"
+#include "test_helpers.h"
 
 using ::testing::ElementsAre;
 using ::testing::Each;
 
 class MemorySegmentTestSuite: public ::testing::Test {
 protected:
-    const std::vector<int> raw_bytes {
+    ByteArray<58> raw_bytes {
         // PNG Header
         0x89, 0x50, 0x4E, 0x47,
         0x0D, 0x0A, 0x1A, 0x0A,
@@ -43,7 +46,7 @@ protected:
         0x49, 0x45, 0x4E, 0x44,
         // Data segment (0! bytes)
         // CRC segment (4 bytes)
-        0xAE, 0x42, 0x60, 0x82,
+        0xAE, 0x42, 0x60, 0x82
     };
 
     static constexpr std::array<std::uint8_t, 8> dummy_data_segment {
@@ -212,8 +215,6 @@ TEST_F(MemorySegmentTestSuite, TestDataSegmentReadIn) {
         
     IHDR_seg.read_data_stream(raw_bytes, IHDR_INDEX);
     sRGB_seg.read_data_stream(raw_bytes, sRGB_INDEX);
-    MemorySegment dummy_seg {};
-    dummy_seg.read_data_stream(dummy_data_segment, 0);
     
     EXPECT_THAT(IHDR_seg.get_data_segment_bytes(),
         ElementsAre(
@@ -228,3 +229,16 @@ TEST_F(MemorySegmentTestSuite, TestDataSegmentReadIn) {
         ));
 };
 
+TEST(MemorySegmentReadIn, InvalidLength) {
+    ByteArray<13> bad_length {
+        0xFF, 0xFF, 0xFF, 0xFF,
+        0x00, 0x00, 0x00, 0x00,
+        0x00,
+        0x00, 0x00, 0x00, 0x00
+    };
+
+    MemorySegment memseg {};
+    ASSERT_THROW(memseg.read_data_stream(bad_length, 0),
+        std::out_of_range);
+
+};

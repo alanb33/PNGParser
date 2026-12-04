@@ -94,7 +94,7 @@ void MemorySegment::read_data_stream(
     
     // Check -- does data length exceed the bytestream?
     if (offset + data_segment_length > bytes.size()) {
-        throw std::length_error(
+        throw std::out_of_range(
             "Data segment indicated a length longer than bytestream.");
     }
 
