@@ -32,7 +32,7 @@ PNGParse* PNGParse::create(ByteView bytes) {
     PNGParse* parse {new PNGParse {}};
     try {
         parse->read_bytes(bytes);
-    } catch (std::length_error) {
+    } catch (std::out_of_range) {
         delete parse;
         parse = nullptr;
     }
@@ -50,7 +50,7 @@ int PNGParse::size() const {
 /**
  * Attempts to read a bytestream and fill a set of MemorySegments in m_memory_segments.
  * 
- * @throws std::length_error if any memory segment's data length exceeds the remaining bytes in the file.
+ * @throws std::out_of_range if any memory segment's data length exceeds the remaining bytes in the file.
  */
 void PNGParse::read_bytes(ByteView bytes) {
     // Match sizes to avoid reallocations while appending
@@ -70,9 +70,9 @@ void PNGParse::read_bytes(ByteView bytes) {
             pos += ms.size();
             m_memory_segments.push_back(ms);
         }
-    } catch (std::length_error) {
+    } catch (std::out_of_range) {
         // This catch occurs if a memory segment reports a length longer than the bytes size.
-        throw std::length_error(
+        throw std::out_of_range(
             "Memory segment reported a length longer than the bytestream size. "
             "This may indicate a malformed bytestream.");
     }

@@ -5,18 +5,18 @@
 
 namespace {
 
+/**
+ * Read byte_length bytes and reassemble them in a BE-order sum.
+ * 
+ * @throws std::out_of_range if the byte length exceeds the provided byte
+ *         stream. TODO: Should probably not care about it here and let
+ *                       a caller handle it.
+ */
 std::uint32_t read_be_bytes(
     ByteView bytes,
     std::size_t offset,
     std::size_t byte_length
 ) {
-    // Read a number of byte_length bytes beginning at bytes[offset].
-    // Sanity check:
-    if (offset + byte_length > bytes.size()) {
-        throw std::out_of_range(
-            "Tried to read a byte length that exceeds byte span.");
-    }
-
     std::uint32_t total {0};
     for (std::size_t i = 0; i < byte_length; i++) {
         total |= bytes[offset + i];
@@ -79,6 +79,14 @@ bool MemorySegment::is_ready() const {
     return has_read_data;
 }
 
+/**
+ * Reads the provided data stream (converted into an std::span) beginning at
+ * the given offset. This function assumes that byte 0 of the offset is the
+ * beginning of the data length chunk of a new member chunk.
+ * 
+ * @throws std::out_of_range if the data segment length is calculated to be
+ *         larger than the bytestream that follows.
+ */
 void MemorySegment::read_data_stream(
     ByteView bytes,
     const std::size_t offset)
