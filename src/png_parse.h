@@ -13,6 +13,7 @@ public:
 
     static PNGParse* create(ByteView bytes);
 
+    static bool are_idat_chunks_in_sequence(PNGParse*);
     static bool has_png_header(ByteView);
 
 

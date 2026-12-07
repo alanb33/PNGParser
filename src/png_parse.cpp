@@ -1,4 +1,5 @@
 #include <stdexcept>
+#include <map>
 #include <utility>
 #include "memory_segment.h"
 #include "png_parse.h"
@@ -22,6 +23,48 @@
  *          stated a data length that was longer than the rest of the
  *          bytestream.
  */
+
+/**
+ * @returns true if IDAT chunks are already in sequence, false otherwise.
+ * 
+ * Will also return false if the input is invalid or if there are no IDAT
+ * chunks present.
+ */
+bool PNGParse::are_idat_chunks_in_sequence(PNGParse* parse) {
+    if (!parse) {
+        return false;
+    }
+
+    const std::vector<MemorySegment>& segments {parse->get_memory_segments()};
+    std::size_t idat_count {0};
+    bool contiguous {false};
+
+    for (std::size_t i = 1; i < segments.size() - 1; i++) {
+        // Start at 1 to skip IHDR chunk and end before final chunk since that
+        // should be IEND
+        if (segments[i].get_ascii_identifier() == "IDAT") {
+            if (idat_count == 0) {
+                // First IDAT; mark contiguous
+                contiguous = true;
+                idat_count++;
+            } else if (idat_count > 0 && !contiguous) {
+                // IDAT count is incremented, but we encountered another
+                // chunk before this IDAT
+                return false;
+            }
+        } else {
+            if (idat_count > 0 && contiguous) {
+                contiguous = false;
+            }
+        }
+    }
+
+    if (idat_count == 0) {
+        return false;
+    }
+    return true;
+}
+
 PNGParse* PNGParse::create(ByteView bytes) {
     // Throw std::length_error if bytestream is invalid length.
     if (bytes.size() < MINIMUM_BYTES) {
@@ -87,6 +130,18 @@ void PNGParse::read_bytes(ByteView bytes) {
             "Memory segment reported a length longer than the bytestream size. "
             "This may indicate a malformed bytestream.");
     }
+}
+
+/**
+ * Resequences the existing IDAT chunks in the parse it is invoked on so they
+ * are contiguous if they are not already.
+ * 
+ * Does not have a meaningful effect with less than 2 segments.
+ */
+void PNGParse::resequence_idat_chunks() {
+    // First, identify the positions of each IDAT chunk.
+
+
 }
 
 bool PNGParse::has_png_header(ByteView bytes) {

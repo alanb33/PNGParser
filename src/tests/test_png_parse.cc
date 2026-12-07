@@ -2,7 +2,18 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include "png_parse.h"
+#include "test_helpers.h"
 #include "util.h"
+
+TEST(PNGParseTests, Resequence_IDATChunks) {
+    PNGParse* parse {};
+    ASSERT_NO_THROW(
+        parse = PNGParse::create(TestHelpers::synthetic_double_idat)
+    );
+
+    parse->resequence_idat_chunks();
+    EXPECT_TRUE(PNGParse::are_idat_chunks_in_sequence(parse));
+}
 
 TEST(PNGParseTests, Create_PNGLengthInvalid) {
     constexpr ByteArray<4> invalid_length {
