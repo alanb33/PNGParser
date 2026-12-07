@@ -45,6 +45,9 @@ TARGET_LINK_LIBRARIES(pngparse
     PRIVATE
     png_parser_core)
 
+ADD_EXECUTABLE(data_synthesizer
+    synthetic_data_writer.cpp)
+
 TARGET_COMPILE_OPTIONS(test_tool
     PRIVATE
     -Wall
@@ -54,6 +57,10 @@ TARGET_COMPILE_OPTIONS(test_tool
     -Wreturn-type)
 
 TARGET_INCLUDE_DIRECTORIES(test_tool
+    PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR})
+
+TARGET_INCLUDE_DIRECTORIES(data_synthesizer
     PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR})
 

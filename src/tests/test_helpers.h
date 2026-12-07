@@ -93,6 +93,54 @@ constexpr ByteArray real_png_bytes {
         })
 };
 
+constexpr ByteArray synthetic_double_idat {
+    std::to_array<Byte> ({
+        // PNG Header (8 bytes)
+        0x89, 0x50, 0x4E, 0x47,
+        0x0D, 0x0A, 0x1A, 0x0A,
+        
+        // IHDR Section (Synthetic; not useful data)
+        // Data Length
+        0x00, 0x00, 0x00, 0x00, 
+        // ASCII Header ("IHDR", 4 bytes)
+        0x49, 0x48, 0x44, 0x52,
+        // CRC segment (Synthetic; not useful data)
+        0x90, 0x91, 0x68, 0x36,
+
+        // IDAT Section (Synthetic; only for resequencing)
+        // Data Length
+        0x00, 0x00, 0x00, 0x00, 
+        // ASCII Header ("IHDR", 4 bytes)
+        0x49, 0x44, 0x41, 0x54,
+        // CRC segment (Synthetic; not useful data)
+        0x00, 0x00, 0x00, 0x00,
+
+        // FAKE Section (Synthetic)
+        // Data Length
+        0x00, 0x00, 0x00, 0x00,
+        // ASCII Header ("FAKE")
+        0x46, 0x41, 0x4B, 0x45,
+        // CRC segment (Synthetic; not useful data)
+        0x00, 0x00, 0x00, 0x00,
+
+        // IDAT Section (Synthetic; only for resequencing)
+        // Data Length
+        0x00, 0x00, 0x00, 0x00, 
+        // ASCII Header ("IHDR", 4 bytes)
+        0x49, 0x44, 0x41, 0x54,
+        // CRC segment (Synthetic; not useful data)
+        0x00, 0x00, 0x00, 0x00,
+
+        // IEND Section (Synthetic; not useful data)
+        // Data Length
+        0x00, 0x00, 0x00, 0x00, 
+        // ASCII Header ("IHDR", 4 bytes)
+        0x49, 0x48, 0x44, 0x52,
+        // CRC segment (Synthetic; not useful data)
+        0x90, 0x91, 0x68, 0x36,
+    })
+};
+
 }
 
 #endif
