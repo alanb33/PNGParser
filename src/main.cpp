@@ -1,12 +1,12 @@
-#include <cstddef>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <string_view>
 #include <vector>
-#include "io.h"
+#include "png_io.h"
 #include "png_parse.h"
+#include "util.h"
 
 int main(int argc, char* argv[]) {
     
@@ -29,7 +29,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::vector<int> bytes {};
+    ByteVector bytes {};
     while (in.good()) {
         bytes.push_back(in.get());
         if (in.peek() == std::char_traits<char>::eof()) {
@@ -38,18 +38,29 @@ int main(int argc, char* argv[]) {
     }
     in.close();
 
-    PNGParse parse {};
-    parse.read_bytes(bytes);
-
-    if (!parse.is_valid_png_file()) {
+    PNGParse* parse {};
+    try {
+        parse = PNGParse::create(bytes);
+    } catch (std::domain_error) {
         std::cout << "Input file is not a valid PNG.\n";
+        return 1;
+    } catch (std::length_error) {
+        std::cout << "PNG file does not have the minimum length required"
+                     " to be valid.";
         return 1;
     }
 
-    const std::vector<MemorySegment>& segments = parse.get_memory_segments();
-    std::cout << "Read " << parse.get_memory_segments().size() << " sections "
+    if (!parse) {
+        std::cout << "An error occured while reading the data; the data"
+                     " length segment was longer than the remaining "
+                     " bytestream. This may indicate a corrupt PNG.\n";
+        return 1;
+    }
+
+    const std::vector<MemorySegment>& segments = parse->get_memory_segments();
+    std::cout << "Read " << parse->get_memory_segments().size() << " sections "
         << " from file:\n";
-    for (MemorySegment segment: parse.get_memory_segments()) {
+    for (MemorySegment segment: segments) {
         std::cout << segment.get_ascii_identifier()
             << " with a data length of " << segment.size()
             << " bytes.\n";

@@ -38,6 +38,13 @@ TARGET_LINK_LIBRARIES(test_tool
     GTest::gtest_main
     GTest::gmock)
 
+ADD_EXECUTABLE(pngparse
+    main.cpp)
+
+TARGET_LINK_LIBRARIES(pngparse
+    PRIVATE
+    png_parser_core)
+
 TARGET_COMPILE_OPTIONS(test_tool
     PRIVATE
     -Wall
