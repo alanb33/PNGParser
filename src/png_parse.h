@@ -16,10 +16,10 @@ public:
     static bool are_idat_chunks_in_sequence(PNGParse*);
     static bool has_png_header(ByteView);
 
-
     bool is_valid_png_file() const;
     int size() const;
     const std::vector<MemorySegment>& get_memory_segments() const;
+    void resequence_idat_chunks();
 
     explicit operator bool() const;
 private:
