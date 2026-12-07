@@ -27,6 +27,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 ADD_EXECUTABLE(test_tool
+    tests/test_io.cc
     tests/test_png_parse.cc
     tests/test_memory_segment.cc
     tests/test_integration_pngparser_memorysegment.cc)

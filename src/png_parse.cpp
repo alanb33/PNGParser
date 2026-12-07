@@ -8,8 +8,19 @@
  * Creates a valid PNG Parse. Has a number of throws if the file is in an
  * invalid state.
  * 
- * Throws std::length_error if the bytestream is not a valid length (a valid
- * PNG file is a minimum of 57 bytes.)
+ * @throws std::length_error if the bytestream is not a valid length (a valid
+ *         PNG file is a minimum of 57 bytes.)
+ * 
+ * @throws std::domain_error if the bytestream does not have a valid PNG 
+ *         header.
+ * 
+ * @returns A pointer to a PNGParse object if the bytestream is fully parsed
+ *          into a valid state.
+ * 
+ * @returns A null pointer if there is an std::out_of_range error when trying
+ *          to read the bytes, which indicates that the data length segment
+ *          stated a data length that was longer than the rest of the
+ *          bytestream.
  */
 PNGParse* PNGParse::create(ByteView bytes) {
     // Throw std::length_error if bytestream is invalid length.
