@@ -1,5 +1,5 @@
 #include <stdexcept>
-#include <map>
+#include <set>
 #include <utility>
 #include "memory_segment.h"
 #include "png_parse.h"
@@ -139,9 +139,51 @@ void PNGParse::read_bytes(ByteView bytes) {
  * Does not have a meaningful effect with less than 2 segments.
  */
 void PNGParse::resequence_idat_chunks() {
+    // First, are the IDAT chunks contiguous?
+
+    bool contiguous {PNGParse::are_idat_chunks_in_sequence(this)};
+    if (contiguous) {
+        // No work to be done
+        return;
+    }
+
     // First, identify the positions of each IDAT chunk.
+    // TODO: Can we gather this into the same loop that determines contiguity?
 
+    std::set<std::size_t> idat_chunk_set {};
+    const std::vector<MemorySegment>& mem_segs {get_memory_segments()};
 
+    for (std::size_t i = 1; i < mem_segs.size() - 1; i++) {
+        const MemorySegment& segment {mem_segs[i]};
+        if (segment.get_ascii_identifier() == "IDAT") {
+            idat_chunk_set.insert(i);
+        }
+    }
+
+    // Now we have a set of non-contiguous indicies. They need to be swapped
+    // to be next to each other.
+
+    std::size_t current_idat {0};
+    auto begin {idat_chunk_set.begin()};
+    auto end {idat_chunk_set.end()};
+    for (auto i {begin}; i != end; i++) {
+        current_idat = *i;
+        if (std::next(i) != end) {
+            std::size_t next {*std::next(i)};
+            if (next == *i + 1) {
+                // The next one is already adjacent
+                continue;
+            } else {
+                // The next one is not adjacent, so swap it into place.
+                MemorySegment original {m_memory_segments[current_idat + 1]};
+                m_memory_segments[current_idat + 1] 
+                    = std::move(m_memory_segments[next]);
+                m_memory_segments[next] = std::move(original);
+                idat_chunk_set.erase(next);
+                idat_chunk_set.insert(current_idat + 1);
+            }
+        }
+    }
 }
 
 bool PNGParse::has_png_header(ByteView bytes) {
