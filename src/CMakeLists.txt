@@ -8,6 +8,7 @@ PROJECT(png_parser
     LANGUAGES CXX)
 
 ADD_LIBRARY(png_parser_core
+    ihdr_reader.cpp
     png_io.cpp
     png_parse.cpp
     memory_segment.cpp
@@ -29,6 +30,7 @@ enable_testing()
 
 ADD_EXECUTABLE(test_tool
     tests/test_io.cc
+    tests/test_ihdr_reader.cc
     tests/test_png_parse.cc
     tests/test_memory_segment.cc
     tests/test_util.cc

@@ -93,6 +93,8 @@ constexpr ByteArray real_png_bytes {
         })
 };
 
+constexpr std::size_t OFFSET_REAL_IHDR {8};
+
 constexpr ByteArray synthetic_double_idat {
     std::to_array<Byte> ({
         // PNG Header (8 bytes)
@@ -137,6 +139,27 @@ constexpr ByteArray synthetic_double_idat {
         // ASCII Header ("IHDR", 4 bytes)
         0x49, 0x48, 0x44, 0x52,
         // CRC segment (Synthetic; not useful data)
+        0x90, 0x91, 0x68, 0x36,
+    })
+};
+
+constexpr ByteArray synthetic_ihdr_assorted_valid {
+    std::to_array<Byte> ({    
+        // IHDR Section (25 bytes, index 8)
+        // Data Length (13, 4 bytes)
+        0x00, 0x00, 0x00, 0x0D, 
+        // ASCII Header ("IHDR", 4 bytes)
+        0x49, 0x48, 0x44, 0x52,
+        
+        // Data segment (13 bytes)
+        0x10, 0x10, 0x10, 0x10, // Width (4 bytes, 269,488,144)
+        0x04, 0x05, 0x06, 0x07, // Height (4 bytes, 117,835,012)
+        // Bit Depth / Color Type / Compression Method / Filter Method
+        0x08, 0x02, 0x02, 0x00,
+        // Interlace Method (Adam7)
+        0x01,
+
+        // CRC segment (4 bytes)
         0x90, 0x91, 0x68, 0x36,
     })
 };

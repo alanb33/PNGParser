@@ -24,10 +24,11 @@
 
     4 bytes that represent a CRC check.
 */
+namespace {
+    constexpr std::size_t SEGMENT_LENGTH {4};
+}
 
-#define SEGMENT_LENGTH 4
-
-using Segment = std::array<int, SEGMENT_LENGTH>;
+using Segment = ByteArray<SEGMENT_LENGTH>;
 
 class MemorySegment {
 public:
@@ -69,7 +70,7 @@ public:
 
     const Segment          get_ascii_ident_bytes() const;
     const Segment          get_data_length_bytes() const;
-    const std::vector<int> get_data_segment_bytes() const;
+    const ByteVector       get_data_segment_bytes() const;
     const Segment          get_crc_bytes() const;
     
     /*
@@ -91,7 +92,7 @@ public:
 private:
     Segment          data_length_bytes  {};
     Segment          ascii_ident_bytes  {};
-    std::vector<int> data_segment_bytes {};
+    ByteVector       data_segment_bytes {};
     Segment          crc_check_bytes    {};
     
     static constexpr int DATA_LENGTH_INDEX   {0};

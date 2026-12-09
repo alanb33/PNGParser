@@ -24,7 +24,7 @@ const Segment MemorySegment::get_ascii_ident_bytes() const {
     return ascii_ident_bytes;
 }
 
-const std::vector<int> MemorySegment::get_data_segment_bytes() const {
+const ByteVector MemorySegment::get_data_segment_bytes() const {
     return data_segment_bytes;
 }
 
@@ -101,7 +101,7 @@ void MemorySegment::read_data_stream(
     // Indicies 8 to [data_length - 1] represents the data segment.
     std::size_t segment_i {0};
     for (std::size_t i = DATA_SEGMENT_INDEX;
-        i < DATA_SEGMENT_INDEX + data_segment_bytes.capacity() - 1;
+        i < DATA_SEGMENT_INDEX + data_segment_bytes.size();
         i++)
     {
         data_segment_bytes[segment_i++] = bytes[offset + i];
