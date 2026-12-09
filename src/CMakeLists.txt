@@ -11,6 +11,7 @@ ADD_LIBRARY(png_parser_core
     png_io.cpp
     png_parse.cpp
     memory_segment.cpp
+    util.cpp
 )
 
 # GoogleTest dependencies
@@ -30,6 +31,7 @@ ADD_EXECUTABLE(test_tool
     tests/test_io.cc
     tests/test_png_parse.cc
     tests/test_memory_segment.cc
+    tests/test_util.cc
     tests/test_integration_pngparser_memorysegment.cc)
 
 TARGET_LINK_LIBRARIES(test_tool

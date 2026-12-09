@@ -3,32 +3,6 @@
 #include "memory_segment.h"
 #include "util.h"
 
-namespace {
-
-/**
- * Read byte_length bytes and reassemble them in a BE-order sum.
- * 
- * @throws std::out_of_range if the byte length exceeds the provided byte
- *         stream. TODO: Should probably not care about it here and let
- *                       a caller handle it.
- */
-std::uint32_t read_be_bytes(
-    ByteView bytes,
-    std::size_t offset,
-    std::size_t byte_length
-) {
-    std::uint32_t total {0};
-    for (std::size_t i = 0; i < byte_length; i++) {
-        total |= bytes[offset + i];
-        if (i < byte_length - 1) {
-            total <<= 8;
-        }
-    }
-    return total;
-}
-
-}
-
 std::string MemorySegment::get_ascii_identifier() const {
     bool empty {true};
     char ident[4] {};
@@ -98,7 +72,7 @@ void MemorySegment::read_data_stream(
     */
 
     // The first 4 bytes represent the data length.
-    std::uint32_t data_segment_length {read_be_bytes(bytes, offset, 4)};
+    std::uint32_t data_segment_length {read_be_bytes(bytes, offset)};
     
     // Check -- does data length exceed the bytestream?
     if (offset + data_segment_length > bytes.size()) {
